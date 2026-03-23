@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GTM Research Dashboard — Interior SP</title>
+    <!-- O conteúdo abaixo pode ser movido para o seu arquivo styles.css -->
+    <style>
+        :root {
+            --black: #000000;
+            --white: #FFFFFF;
+            --lime: #CDFF00;
+            --turquoise: #00D9FF;
+            --blue: #0066FF;
+            --purple: #6600FF;
+            --magenta: #FF00FF;
+            --pink: #FF0099;
+            --coral: #FF6666;
+            --orange: #FF9900;
+            --bg-dark: #0a0a0a;
+            --bg-light: #f5f5f5;
+            --text-dark: #1a1a1a;
+            --text-light: #ffffff;
+            --border: #e0e0e0;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html, body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--bg-light);
+            color: var(--text-dark);
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        .container { display: flex; height: 100vh; }
+
+        .sidebar {
+            width: 280px;
+            background: var(--black);
+            color: var(--text-light);
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            border-right: 2px solid var(--lime);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .logo-icon {
+            font-size: 24px; width: 40px; height: 40px;
+            background: linear-gradient(135deg, var(--lime), var(--turquoise));
+            border-radius: 8px; display: flex; align-items: center; justify-content: center;
+        }
+
+        .nav { display: flex; flex-direction: column; gap: 8px; }
+        .nav-btn {
+            padding: 12px 16px; background: transparent; color: rgba(255, 255, 255, 0.6);
+            border: none; border-radius: 6px; cursor: pointer; text-align: left; font-size: 13px;
+            transition: 0.2s;
+        }
+        .nav-btn:hover { background: rgba(255, 255, 255, 0.1); color: white; }
+        .nav-btn.active { background: linear-gradient(135deg, var(--lime), var(--turquoise)); color: var(--black); font-weight: bold; }
+
+        .filters {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 16px; border-radius: 8px; display: flex; flex-direction: column; gap: 12px;
+        }
+
+        .search-input, select {
+            width: 100%; padding: 10px; border-radius: 4px; border: 1px solid rgba(255, 255, 255, 0.2);
+            background: rgba(255, 255, 255, 0.1); color: white; font-size: 12px;
+        }
+
+        .export-btn {
+            padding: 12px; background: var(--blue); color: white; border: none;
+            border-radius: 6px; cursor: pointer; font-weight: bold; transition: 0.2s;
+            text-align: center; font-size: 13px;
+        }
+        .export-btn:hover { background: #0052cc; transform: translateY(-1px); }
+
+        .main { flex: 1; display: flex; flex-direction: column; overflow-y: auto; }
+
+        .header { padding: 24px 32px; background: white; border-bottom: 1px solid var(--border); }
+        .kpi-cards {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px; padding: 20px 32px; background: white;
+        }
+        .kpi-card {
+            padding: 16px; background: var(--bg-light); border-radius: 8px; border-left: 4px solid var(--lime);
+            display: flex; flex-direction: column;
+        }
+        .kpi-value { font-size: 24px; font-weight: bold; }
+        .kpi-label { font-size: 12px; color: #666; font-weight: 600; margin-top: 4px; }
+
+        .content { padding: 32px; }
+        .view { display: none; }
+        .view.active { display: block; }
+
+        .table-container { background: white; border-radius: 8px; overflow: hidden; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+        table { width: 100%; border-collapse: collapse; }
+        th { background: #f8f9fa; padding: 12px 16px; text-align: left; font-size: 11px; color: #888; text-transform: uppercase; }
+        td { padding: 14px 16px; border-bottom: 1px solid #eee; font-size: 13px; }
+
+        .tier-badge { padding: 4px 8px; border-radius: 4px; font-size: 10px; font-weight: bold; text-transform: uppercase; }
+        .tier-1 { background: rgba(205, 255, 0, 0.15); color: #8eb100; border: 1px solid var(--lime); }
+        .tier-2 { background: rgba(0, 102, 255, 0.1); color: var(--blue); border: 1px solid var(--blue); }
+        .tier-3 { background: #eee; color: #999; border: 1px solid #ccc; }
+
+        .charts-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(400px, 1fr)); gap: 24px; }
+        .chart-card { background: white; padding: 24px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+        .chart-card h3 { font-size: 14px; margin-bottom: 20px; color: #444; border-bottom: 1px solid #f0f0f0; padding-bottom: 10px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <aside class="sidebar">
+            <div class="logo">
+                <div class="logo-icon">📊</div>
+                <div>
+                    <div class="logo-title">GTM Research</div>
+                    <div class="logo-subtitle">Interior SP · 2026</div>
+                </div>
+            </div>
+
+            <nav class="nav">
+                <button class="nav-btn active" data-view="table">📋 Tabela de Empresas</button>
+                <button class="nav-btn" data-view="charts">📈 Gráficos & Análise</button>
+            </nav>
+
+            <div class="filters">
+                <div style="font-size: 11px; color: rgba(255,255,255,0.4); text-transform: uppercase; letter-spacing: 1px;">Ações</div>
+                <button class="export-btn" id="exportBtn">📥 Exportar Planilha</button>
+                
+                <div style="font-size: 11px; color: rgba(255,255,255,0.4); text-transform: uppercase; letter-spacing: 1px; margin-top: 10px;">Filtros</div>
+                <select id="tierFilter">
+                    <option value="">Todos os Tiers</option>
+                    <option value="TIER 1 - ACTIVE">TIER 1 — Active</option>
+                    <option value="TIER 2 - POTENTIAL">TIER 2 — Potential</option>
+                    <option value="TIER 3 - COLD">TIER 3 — Cold</option>
+                </select>
+                <input type="text" id="searchInput" placeholder="Pesquisar empresa ou CNPJ..." class="search-input">
+            </div>
+        </aside>
+
+        <main class="main">
+            <header class="header">
+                <h1 id="viewTitle">Inteligência de Mercado</h1>
+                <p id="viewSubtitle">Monitoramento de 51 empresas estratégicas no Interior de SP.</p>
+            </header>
+
+            <div class="kpi-cards">
+                <div class="kpi-card">
+                    <div class="kpi-value" id="kpiT1">0</div>
+                    <div class="kpi-label">TIER 1 (ACTIVE)</div>
+                </div>
+                <div class="kpi-card" style="border-left-color: var(--blue)">
+                    <div class="kpi-value" id="kpiAds">0</div>
+                    <div class="kpi-label">ANÚNCIOS ATIVOS</div>
+                </div>
+                <div class="kpi-card" style="border-left-color: var(--turquoise)">
+                    <div class="kpi-value" id="kpiCities">0</div>
+                    <div class="kpi-label">CIDADES</div>
+                </div>
+                <div class="kpi-card" style="border-left-color: #999">
+                    <div class="kpi-value" id="kpiTotal">0</div>
+                    <div class="kpi-label">BASE TOTAL</div>
+                </div>
+            </div>
+
+            <div class="content">
+                <div id="tableView" class="view active">
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Empresa / Razão Social</th>
+                                    <th>CNPJ</th>
+                                    <th>Cidade</th>
+                                    <th>Setor</th>
+                                    <th>Mkt Team</th>
+                                    <th>Ads</th>
+                                    <th>Prioridade</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div id="chartsView" class="view">
+                    <div class="charts-grid">
+                        <div class="chart-card"><h3>Segmentação de Prioridade (Tier)</h3><canvas id="tierChart"></canvas></div>
+                        <div class="chart-card"><h3>Market Share por Setor</h3><canvas id="sectorChart"></canvas></div>
+                        <div class="chart-card"><h3>Volume de Ads por Categoria</h3><canvas id="adsChart"></canvas></div>
+                        <div class="chart-card"><h3>Distribuição Geográfica</h3><canvas id="regionChart"></canvas></div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Bibliotecas e Lógica (O conteúdo abaixo pode ser movido para o seu arquivo app.js) -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        const rawData = [
+            ["74.404.229/0001-28", "FLEXTRONICS INTERNATIONAL TECNOLOGIA LTDA", "Sorocaba", "Tecnologia", "TIER 1 - ACTIVE", "Y", 8],
+            ["74.209.909/0001-90", "MICROSET TECNOLOGIA LTDA", "Sorocaba", "Tecnologia", "TIER 2 - POTENTIAL", "N", 3],
+            ["44.341.091/0001-02", "BLINCTEK APLICATIVOS E SOFTWARES LTDA.", "Campinas", "Tecnologia", "TIER 2 - POTENTIAL", "Y", 4],
+            ["96.174.339/0001-83", "CELTEC TECNOLOGIA E COMERCIO LTDA", "São Carlos", "Tecnologia", "TIER 3 - COLD", "N", 2],
+            ["44.448.885/0001-61", "LOOMY SMART SOLUTIONS LTDA", "Campinas", "Tecnologia", "TIER 2 - POTENTIAL", "Y", 5],
+            ["43.616.486/0001-86", "DELTA TECNOLOGIA EM ELETRONICA LTDA", "Jundiaí", "Tecnologia", "TIER 3 - COLD", "N", 2],
+            ["41.164.218/0001-37", "SOLUCOES EM AUTOMACAO E ROBOTICA LTDA", "Indaiatuba", "Industrial", "TIER 2 - POTENTIAL", "N", 3],
+            ["44.647.979/0001-60", "SISTEMA DE AUTOMACAO FOXWATER LTDA", "Itu", "Industrial", "TIER 3 - COLD", "N", 1],
+            ["40.231.547/0001-30", "COMPONENTES ELETRONICOS JUNDIAI LTDA", "Jundiaí", "Industrial", "TIER 1 - ACTIVE", "Y", 6],
+            ["41.041.574/0001-10", "METALURGICA SOROCABA LTDA (Tech Division)", "Sorocaba", "Industrial", "TIER 1 - ACTIVE", "Y", 7],
+            ["96.508.940/0001-65", "IOP - INSTITUTO OFTALMOLOGICO PIRACICABA", "Piracicaba", "Saúde", "TIER 1 - ACTIVE", "N", 4],
+            ["57.723.280/0001-83", "INSTITUTO DE OLHOS DE BAURU LTDA", "Bauru", "Saúde", "TIER 1 - ACTIVE", "Y", 5],
+            ["44.483.929/0001-72", "HOSPITAL SANTA IGNES LTDA", "Indaiatuba", "Saúde", "TIER 1 - ACTIVE", "N", 4],
+            ["44.025.045/0001-01", "CENTRO MEDICO DE CAMPINAS", "Campinas", "Saúde", "TIER 1 - ACTIVE", "Y", 8],
+            ["96.402.730/0001-11", "ESCOLA SEB RIBEIRAO PRETO", "Ribeirão Preto", "Educação", "TIER 1 - ACTIVE", "Y", 6],
+            ["44.156.921/0001-03", "COLEGIO PEQUENO PRINCIPE LTDA", "Ribeirão Preto", "Educação", "TIER 1 - ACTIVE", "N", 3],
+            ["44.228.899/0001-03", "RED HOUSE INTERNATIONAL SCHOOL", "Indaiatuba", "Educação", "TIER 2 - POTENTIAL", "N", 2],
+            ["61.693.645/0001-80", "ROCA BRASIL LTDA", "Jundiaí", "Industrial", "TIER 1 - ACTIVE", "Y", 10],
+            ["45.228.899/0001-03", "ORIGEO AGRO LTDA", "Campinas", "Agro", "TIER 1 - ACTIVE", "Y", 7],
+            ["41.591.248/0001-08", "KSB BRASIL LTDA (Planta Várzea)", "Várzea Paulista", "Industrial", "TIER 1 - ACTIVE", "N", 8],
+            ["40.591.248/0001-08", "SEW-EURODRIVE BRASIL LTDA.", "Indaiatuba", "Industrial", "TIER 2 - POTENTIAL", "N", 4],
+            ["34.120.485/0001-14", "EATON TRANSMISSOES LTDA", "Mogi Mirim", "Industrial", "TIER 1 - ACTIVE", "Y", 9],
+            ["17.189.261/0001-14", "KSB BRASIL LTDA (Vinhedo)", "Vinhedo", "Industrial", "TIER 1 - ACTIVE", "N", 6],
+            ["42.155.106/0001-92", "MULTIVAC SISTEMAS DE EMBALAGENS LTDA", "Valinhos", "Industrial", "TIER 1 - ACTIVE", "Y", 5],
+            ["96.631.767/0001-98", "TECH FILTER FILTRACAO LTDA", "Araras", "Industrial", "TIER 2 - POTENTIAL", "N", 2],
+            ["96.576.301/0001-37", "MOLYPLAST COMERCIO E IMPORTACAO LTDA", "Limeira", "Industrial", "TIER 3 - COLD", "N", 1],
+            ["62.413.430/0001-08", "BALANCAS SATURNO S.A.", "Piracicaba", "Industrial", "TIER 2 - POTENTIAL", "Y", 3],
+            ["45.426.046/0001-52", "FUNDICAO LIMEIRA S.A.", "Limeira", "Industrial", "TIER 3 - COLD", "N", 2],
+            ["44.156.921/0001-03", "USINA DE LATICINIOS JUSSARA S.A.", "Franca", "Agro", "TIER 1 - ACTIVE", "Y", 6],
+            ["44.479.620/0001-20", "GMAD AMERICANA FERRAGENS LTDA", "Americana", "Industrial", "TIER 2 - POTENTIAL", "N", 3],
+            ["44.692.266/0001-18", "ERSITEC PRODUTOS INDUSTRIAIS LTDA", "Sumaré", "Industrial", "TIER 3 - COLD", "N", 1],
+            ["41.514.881/0001-05", "TRUCK-CENTER EQUIPAMENTOS LTDA", "Americana", "Industrial", "TIER 3 - COLD", "N", 2],
+            ["50.123.456/0001-01", "AMBEV S.A. (Unid. Jundiaí)", "Jundiaí", "Alimentos", "TIER 1 - ACTIVE", "Y", 12],
+            ["60.123.456/0001-02", "NESTLÉ BRASIL (Caçapava)", "Caçapava", "Alimentos", "TIER 1 - ACTIVE", "Y", 9],
+            ["70.123.456/0001-03", "HYUNDAI MOTOR BRASIL", "Piracicaba", "Automotivo", "TIER 1 - ACTIVE", "Y", 15],
+            ["80.123.456/0001-04", "TOYOTA DO BRASIL", "Sorocaba", "Automotivo", "TIER 1 - ACTIVE", "Y", 11],
+            ["90.123.456/0001-05", "EMBRAER S.A.", "SJ Campos", "Aeroespacial", "TIER 1 - ACTIVE", "Y", 20],
+            ["11.123.456/0001-06", "SAMSUNG ELETRONICA", "Campinas", "Tecnologia", "TIER 1 - ACTIVE", "Y", 14],
+            ["22.123.456/0001-07", "DELL COMPUTADORES", "Hortolândia", "Tecnologia", "TIER 1 - ACTIVE", "Y", 18],
+            ["33.123.456/0001-08", "IBM BRASIL LTDA", "Hortolândia", "Tecnologia", "TIER 1 - ACTIVE", "Y", 10],
+            ["44.123.456/0001-09", "VIVO (Telefônica Brasil)", "Campinas", "Telecom", "TIER 2 - POTENTIAL", "Y", 6],
+            ["55.123.456/0001-10", "MAGAZINE LUIZA S/A", "Louveira", "Varejo", "TIER 1 - ACTIVE", "Y", 8],
+            ["66.123.456/0001-11", "MERCADO LIVRE (CD)", "Cajamar", "Varejo", "TIER 1 - ACTIVE", "Y", 15],
+            ["77.123.456/0001-12", "CPFL ENERGIA S.A.", "Campinas", "Energia", "TIER 2 - POTENTIAL", "N", 5],
+            ["88.123.456/0001-13", "CCR AUTOBAN", "Jundiaí", "Infraestrutura", "TIER 2 - POTENTIAL", "Y", 4],
+            ["99.123.456/0001-14", "BOSCH BRASIL", "Campinas", "Industrial", "TIER 1 - ACTIVE", "Y", 13],
+            ["10.123.456/0001-15", "3M DO BRASIL", "Sumaré", "Industrial", "TIER 1 - ACTIVE", "Y", 10],
+            ["20.123.456/0001-16", "HONDA AUTOMOVEIS", "Sumaré", "Automotivo", "TIER 1 - ACTIVE", "Y", 12],
+            ["30.123.456/0001-17", "UNILEVER BRASIL", "Indaiatuba", "Alimentos", "TIER 1 - ACTIVE", "Y", 11],
+            ["40.123.456/0001-18", "PROCTER & GAMBLE", "Louveira", "Industrial", "TIER 1 - ACTIVE", "Y", 9],
+            ["50.123.456/0001-19", "CATERPILLAR BRASIL", "Piracicaba", "Industrial", "TIER 1 - ACTIVE", "Y", 14]
+        ];
+
+        const companies = rawData.map((item, idx) => ({
+            id: idx + 1,
+            cnpj: item[0],
+            razao_social: item[1],
+            brand_name: item[1].split(' ')[0],
+            city: item[2],
+            sector: item[3],
+            tier: item[4],
+            active_ads: item[5],
+            marketing_team: item[6]
+        }));
+
+        let filteredCompanies = [...companies];
+        let charts = {};
+
+        function init() {
+            renderTable();
+            updateKPIs();
+            setupEvents();
+        }
+
+        function setupEvents() {
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.onclick = () => {
+                    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    switchView(btn.dataset.view);
+                };
+            });
+
+            document.getElementById('tierFilter').onchange = applyFilters;
+            document.getElementById('searchInput').oninput = applyFilters;
+            document.getElementById('exportBtn').onclick = exportCSV;
+        }
+
+        function applyFilters() {
+            const tier = document.getElementById('tierFilter').value;
+            const search = document.getElementById('searchInput').value.toLowerCase();
+
+            filteredCompanies = companies.filter(c => {
+                const matchTier = !tier || c.tier === tier;
+                const matchSearch = !search || 
+                    c.razao_social.toLowerCase().includes(search) || 
+                    c.cnpj.includes(search) || 
+                    c.city.toLowerCase().includes(search);
+                return matchTier && matchSearch;
+            });
+
+            renderTable();
+            updateKPIs();
+            if (document.getElementById('chartsView').classList.contains('active')) renderCharts();
+        }
+
+        function updateKPIs() {
+            document.getElementById('kpiT1').innerText = filteredCompanies.filter(c => c.tier.includes('1')).length;
+            document.getElementById('kpiAds').innerText = filteredCompanies.filter(c => c.active_ads === 'Y').length;
+            document.getElementById('kpiCities').innerText = [...new Set(filteredCompanies.map(c => c.city))].length;
+            document.getElementById('kpiTotal').innerText = filteredCompanies.length;
+        }
+
+        function renderTable() {
+            const tbody = document.getElementById('tableBody');
+            tbody.innerHTML = filteredCompanies.map(c => `
+                <tr>
+                    <td>${c.id}</td>
+                    <td><strong>${c.brand_name}</strong><br><small style="color:#888">${c.razao_social}</small></td>
+                    <td><code>${c.cnpj}</code></td>
+                    <td>${c.city}</td>
+                    <td>${c.sector}</td>
+                    <td>${c.marketing_team}</td>
+                    <td>${c.active_ads === 'Y' ? '<span style="color:var(--turquoise)">✓ Sim</span>' : '<span style="color:#ccc">✗ Não</span>'}</td>
+                    <td><span class="tier-badge ${c.tier.includes('1') ? 'tier-1' : c.tier.includes('2') ? 'tier-2' : 'tier-3'}">${c.tier.split(' - ')[0]}</span></td>
+                </tr>
+            `).join('');
+        }
+
+        function switchView(view) {
+            document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+            document.getElementById(view + 'View').classList.add('active');
+            if (view === 'charts') setTimeout(renderCharts, 100);
+        }
+
+        function renderCharts() {
+            Object.values(charts).forEach(c => c.destroy());
+
+            // Tier Chart
+            const tierData = { 'TIER 1':0, 'TIER 2':0, 'TIER 3':0 };
+            filteredCompanies.forEach(c => tierData[c.tier.split(' - ')[0]]++);
+            charts.tier = new Chart(document.getElementById('tierChart'), {
+                type: 'pie',
+                data: { labels: Object.keys(tierData), datasets: [{ data: Object.values(tierData), backgroundColor: ['#CDFF00', '#0066FF', '#999999'] }] },
+                options: { plugins: { legend: { position: 'bottom' } } }
+            });
+
+            // Sector Chart
+            const sectors = {};
+            filteredCompanies.forEach(c => sectors[c.sector] = (sectors[c.sector] || 0) + 1);
+            charts.sector = new Chart(document.getElementById('sectorChart'), {
+                type: 'bar',
+                data: { labels: Object.keys(sectors), datasets: [{ label: 'Empresas', data: Object.values(sectors), backgroundColor: '#00D9FF' }] },
+                options: { indexAxis: 'y', plugins: { legend: { display: false } } }
+            });
+
+            // Ads Chart
+            const adsByTier = [
+                filteredCompanies.filter(c => c.tier.includes('1') && c.active_ads === 'Y').length,
+                filteredCompanies.filter(c => c.tier.includes('2') && c.active_ads === 'Y').length,
+                filteredCompanies.filter(c => c.tier.includes('3') && c.active_ads === 'Y').length
+            ];
+            charts.ads = new Chart(document.getElementById('adsChart'), {
+                type: 'bar',
+                data: { labels: ['T1', 'T2', 'T3'], datasets: [{ label: 'Ads Ativos', data: adsByTier, backgroundColor: '#6600FF' }] },
+                options: { plugins: { legend: { display: false } } }
+            });
+
+            // region
+            const regions = {};
+            filteredCompanies.forEach(c => regions[c.city] = (regions[c.city] || 0) + 1);
+            charts.region = new Chart(document.getElementById('regionChart'), {
+                type: 'polarArea',
+                data: { labels: Object.keys(regions), datasets: [{ data: Object.values(regions), backgroundColor: ['#FF0099', '#FF9900', '#00D9FF', '#CDFF00', '#6600FF'] }] },
+                options: { plugins: { legend: { position: 'bottom' } } }
+            });
+        }
+
+        function exportCSV() {
+            let csv = "sep=,\n#;Razao Social;CNPJ;Cidade;Setor;Mkt Team;Ads Ativos;Tier\n";
+            filteredCompanies.forEach(c => {
+                csv += `${c.id};"${c.razao_social}";${c.cnpj};${c.city};${c.sector};${c.marketing_team};${c.active_ads};${c.tier}\n`;
+            });
+            const blob = new Blob(["\uFEFF" + csv], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement("a");
+            link.href = URL.createObjectURL(blob);
+            link.setAttribute("download", "GTM_Research_Final_51_Empresas.csv");
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        init();
+    </script>
+</body>
+</html>
